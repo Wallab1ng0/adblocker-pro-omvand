@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AdBlocker™ Pro (Omvänd Edition) — Zen-Bladet</title>
+  <!-- Tailwind CSS: förgenererad lokal fil så sidan fungerar offline (t.ex. om demo-wifi strular).
+       CDN:en laddas asynkront som reserv och täcker nya klasser som inte finns i tailwind.css än. -->
+  <link rel="stylesheet" href="tailwind.css" />
+  <script async src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter + Playfair Display (för Zen-Bladet). Annonserna använder systemtypsnitt. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet" />
+
+  <style>
+    /* Sidans egna stilar. Annonsernas utseende ligger i extension/ads.css (delas med Chrome-tillägget). */
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+      background-color: #f7f6f0;
+      color: #292524;
+    }
+
+    .font-serif-zen {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+
+    @keyframes subtleShake {
+      0%, 100% { transform: translate(0, 0); }
+      20% { transform: translate(-2px, 1px); }
+      40% { transform: translate(2px, -1px); }
+      60% { transform: translate(-1px, -2px); }
+      80% { transform: translate(2px, 2px); }
+    }
+
+    @keyframes shieldGlitch {
+      0%, 100% { transform: translate(0, 0) scale(1); filter: drop-shadow(0 0 6px rgba(239, 68, 68, 0.9)); }
+      25% { transform: translate(-2px, 1px) scale(1.08); filter: drop-shadow(2px 0 0 #00ffff); }
+      50% { transform: translate(2px, -1px) scale(0.96); filter: drop-shadow(-2px 0 0 #ff00ff); }
+      75% { transform: translate(-1px, -1px) scale(1.05); filter: drop-shadow(0 0 10px #ef4444); }
+    }
+
+    .shield-glitch { animation: shieldGlitch 0.45s infinite; }
+    .meltdown-shake { animation: subtleShake 0.22s infinite; }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-emerald-200 selection:text-emerald-950">
+
+  <!-- =======================================================================
+       1. TOPP-KONTROLLPANEL: ADBLOCKER™ PRO (OMVÄND EDITION)
+       Alltid överst (z-index: 2147483640) så presentatören har full kontroll
+       ======================================================================= -->
+  <header id="adblocker-toolbar"
+          style="z-index: 2147483640;"
+          class="fixed top-0 left-0 right-0 bg-slate-950/95 backdrop-blur-md text-slate-100 border-b border-slate-800 shadow-2xl">
+    <div class="max-w-[1600px] mx-auto px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+
+      <!-- Vänster: Varumärke & Sköldikon -->
+      <div class="flex items-center gap-2.5">
+        <div id="shield-wrapper" class="relative flex items-center justify-center w-9 h-9 rounded-xl bg-slate-900 border border-slate-700 shrink-0">
+          <svg id="shield-icon" class="w-6 h-6 text-emerald-400 transition-colors" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3zm-1 14.5l-3.5-3.5 1.41-1.41L11 13.67l4.59-4.58L17 10.5l-6 6z"/>
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <div class="flex items-center gap-1.5">
+            <span class="font-extrabold text-sm sm:text-base tracking-tight text-white">AdBlocker™ Pro</span>
+            <span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-400/30">Omvänd Edition</span>
+          </div>
+          <p class="text-[11px] text-slate-400 hidden sm:block">Garanterat 0% reklamfritt internet™</p>
+        </div>
+      </div>
+
+      <!-- Huvudknapp: Aktivera / Pausa -->
+      <button id="btn-main-toggle"
+              type="button"
+              class="px-3.5 py-2 rounded-xl font-extrabold text-xs sm:text-sm tracking-wide shadow-lg transition-all active:scale-95 bg-emerald-600 hover:bg-emerald-500 text-white border border-emerald-400/40 cursor-pointer">
+        🛡️ AKTIVERA ADBLOCKER
+      </button>
+
+      <!-- Skyddsnivå (Intensitet) -->
+      <div class="flex items-center bg-slate-900 p-1 rounded-xl border border-slate-800" role="group" aria-label="Skyddsnivå">
+        <span class="text-[10px] uppercase font-bold text-slate-400 px-2 hidden xl:inline">Skyddsnivå:</span>
+        <button type="button" data-intensity="lagom"
+                class="intensity-btn px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-300 hover:text-white cursor-pointer">
+          Lagom
+        </button>
+        <button type="button" data-intensity="kaos"
+                class="intensity-btn px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-amber-500 text-slate-950 shadow cursor-pointer">
+          Kaos
+        </button>
+        <button type="button" data-intensity="hardsmalta"
+                class="intensity-btn px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-300 hover:text-white cursor-pointer">
+          🔥 Total Härdsmälta
+        </button>
+      </div>
+
+      <!-- Roliga växlar (Hydra-X, Rymnings-X, Ljud) -->
+      <div class="flex items-center gap-2 sm:gap-3 bg-slate-900/80 px-2.5 py-1.5 rounded-xl border border-slate-800 text-xs">
+        <label class="flex items-center gap-1.5 cursor-pointer select-none" title="Stänger du en reklam dyker 2 nya upp!">
+          <input id="toggle-hydra" type="checkbox" checked class="accent-rose-500 w-3.5 h-3.5 rounded cursor-pointer" />
+          <span class="font-semibold text-slate-200">Hydra-X</span>
+        </label>
+        <label class="flex items-center gap-1.5 cursor-pointer select-none" title="Stängningskrysset rymmer från muspekaren!">
+          <input id="toggle-dodge" type="checkbox" checked class="accent-amber-500 w-3.5 h-3.5 rounded cursor-pointer" />
+          <span class="font-semibold text-slate-200">Rymnings-X</span>
+        </label>
+        <label class="flex items-center gap-1.5 cursor-pointer select-none" title="Syntetiserade retroljud via Web Audio API">
+          <input id="toggle-sound" type="checkbox" checked class="accent-emerald-500 w-3.5 h-3.5 rounded cursor-pointer" />
+          <span class="font-semibold text-slate-200">🔊 Ljud</span>
+        </label>
+      </div>
+
+      <!-- Live-statistik -->
+      <div class="flex items-center gap-2 text-xs font-mono bg-slate-900/90 px-2.5 py-1.5 rounded-xl border border-slate-800">
+        <div class="flex items-center gap-1" title="Antal blockerade reklamer (negativt!)">
+          <span class="text-slate-400">Blockerade:</span>
+          <span id="stat-blocked" class="font-extrabold text-rose-400">0</span>
+        </div>
+        <span class="text-slate-700">|</span>
+        <div class="flex items-center gap-1">
+          <span class="text-slate-400">Aktiva:</span>
+          <span id="stat-active" class="font-extrabold text-amber-300">0</span>
+        </div>
+        <span class="text-slate-700 hidden sm:inline">|</span>
+        <div class="hidden sm:flex items-center gap-1">
+          <span class="text-slate-400">Kryss:</span>
+          <span id="stat-closes" class="font-extrabold text-sky-300">0</span>
+        </div>
+      </div>
+
+      <!-- Snabbknappar -->
+      <div class="flex items-center gap-1.5">
+        <button id="btn-spawn-one"
+                type="button"
+                class="px-2.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow transition active:scale-95 cursor-pointer">
+          +1 Reklam nu
+        </button>
+        <button id="btn-panic-clear"
+                type="button"
+                class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-bold border border-slate-600 transition active:scale-95 cursor-pointer">
+          🧹 Panik-rensa
+        </button>
+        <button id="btn-open-extension"
+                type="button"
+                class="px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-fuchsia-600 to-violet-600 hover:from-fuchsia-500 hover:to-violet-500 text-white text-xs font-bold shadow transition active:scale-95 cursor-pointer">
+          🧩 Chrome-tillägg
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =======================================================================
+       2. BAKGRUNDSSIDAN: "ZEN-BLADET — MINIMALISTISK LIVSSTIL"
+       En absurd lugn svensk mindfulness-blogg som snart kommer täckas av kaos
+       ======================================================================= -->
+  <main id="zen-page-wrapper" class="pt-28 sm:pt-24 pb-24 px-4 sm:px-6 transition-transform">
+    <article class="max-w-3xl mx-auto">
+
+      <!-- Tidningshuvud -->
+      <div class="text-center border-b border-stone-300/80 pb-8 mb-10">
+        <p class="text-xs font-semibold uppercase tracking-[0.28em] text-emerald-800/70 mb-3">
+          Zen-Bladet • Minimalistisk Livsstil • Utgåva Nr 14
+        </p>
+        <h1 class="font-serif-zen text-3xl sm:text-5xl font-bold text-stone-800 leading-tight mb-4">
+          Konsten att bara vara: Varför ett helt reklamfritt internet räddade min själ
+        </h1>
+        <p class="text-stone-500 italic font-serif-zen text-base sm:text-lg max-w-xl mx-auto">
+          "När skärmen är stilla blir sinnet som en spegelblank insjö i Dalarna vid gryningen."
+        </p>
+        <div class="mt-6 flex flex-wrap items-center justify-center gap-3 text-xs text-stone-500">
+          <span class="inline-flex items-center gap-1.5 bg-stone-200/70 px-3 py-1 rounded-full">
+            🌿 Av Astrid Lugnsson
+          </span>
+          <span>•</span>
+          <span>4 min lugn läsning</span>
+          <span>•</span>
+          <span>100% garanterat utan distraktioner</span>
+        </div>
+      </div>
+
+      <!-- Minimalistisk Zen-sten SVG-illustration -->
+      <figure class="mb-10 bg-gradient-to-b from-stone-100 to-emerald-50/40 rounded-3xl p-8 border border-stone-200/90 shadow-sm text-center">
+        <svg class="w-48 h-36 mx-auto" viewBox="0 0 220 150" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Balanserade zen-stenar">
+          <!-- Mjuk sol -->
+          <circle cx="110" cy="70" r="52" fill="#e7e5e4" opacity="0.55"/>
+          <!-- Vattenlinjer -->
+          <ellipse cx="110" cy="128" rx="82" ry="10" stroke="#a8a29e" stroke-width="1.5" stroke-dasharray="6 5" opacity="0.6"/>
+          <ellipse cx="110" cy="128" rx="55" ry="6" stroke="#78716c" stroke-width="1.2" opacity="0.5"/>
+          <!-- Sten 1 (botten) -->
+          <ellipse cx="110" cy="116" rx="44" ry="16" fill="#57534e"/>
+          <ellipse cx="102" cy="111" rx="22" ry="6" fill="#78716c" opacity="0.4"/>
+          <!-- Sten 2 (mitten) -->
+          <ellipse cx="112" cy="91" rx="30" ry="13" fill="#78716c"/>
+          <ellipse cx="106" cy="87" rx="14" ry="4" fill="#a8a29e" opacity="0.45"/>
+          <!-- Sten 3 (topp) -->
+          <ellipse cx="109" cy="70" rx="17" ry="10" fill="#a8a29e"/>
+          <ellipse cx="105" cy="67" rx="7" ry="3" fill="#d6d3d1" opacity="0.6"/>
+          <!-- Litet grönt blad -->
+          <path d="M126 65 C140 50, 152 55, 146 69 C139 73, 130 71, 126 65 Z" fill="#10b981" opacity="0.8"/>
+        </svg>
+        <figcaption class="text-xs text-stone-500 mt-3 italic">
+          Fig 1. Total visuell harmoni. Inga blinkande neonrutor. Inga påträngande popups. Bara ro.
+        </figcaption>
+      </figure>
+
+      <!-- Lockande Callout-kort (fällan!) -->
+      <section class="mb-10 bg-white rounded-3xl p-6 sm:p-8 border-2 border-emerald-200 shadow-md relative overflow-hidden">
+        <div class="absolute -right-8 -top-8 w-32 h-32 rounded-full bg-emerald-100/60 pointer-events-none"></div>
+        <div class="relative z-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
+          <div>
+            <span class="inline-block text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-lg mb-2">
+              ✨ Redaktionens Rekommendation
+            </span>
+            <h2 class="font-serif-zen text-xl sm:text-2xl font-bold text-stone-800 mb-2">
+              Känner du att sidan är för lugn?
+            </h2>
+            <p class="text-stone-600 text-sm sm:text-base leading-relaxed">
+              Testa vår nya <strong>AdBlocker™ Pro</strong> i verktygsfältet ovan för en <strong>100% reklamfri upplevelse!</strong> Utvecklad med prisbelönt anti-distraktionsteknik.
+            </p>
+          </div>
+          <button id="btn-zen-activate"
+                  type="button"
+                  class="shrink-0 px-5 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-lg shadow-emerald-600/20 transition-all active:scale-95 cursor-pointer">
+            🛡️ Aktivera AdBlocker™ Pro
+          </button>
+        </div>
+      </section>
+
+      <!-- Själva artikeln -->
+      <div class="space-y-6 text-stone-700 text-base sm:text-lg leading-relaxed">
+        <p>
+          Ta ett djupt andetag. Känn hur axlarna sjunker ner två centimeter. Lyssna på tystnaden från din webbläsare. Visst är det märkligt hur sällan vi faktiskt bara får läsa en helt vanlig text utan att någon försöker sälja kryptovalutor, begagnade cykelpumpar eller vatten i pulverform?
+        </p>
+        <p>
+          När jag började min resa mot <em>Digital Detox 2.0</em> bestämde jag mig för att skala bort allt onödigt. Jag målade om hela lägenheten i färgen "Varm Havregrynsgröt", kastade ut mikrovågsugnen och installerade en banbrytande ny reklamblockerare som jag hittade på ett lokalt hackathon.
+        </p>
+
+        <blockquote class="border-l-4 border-emerald-500 pl-5 py-2 my-8 bg-emerald-50/50 rounded-r-2xl italic font-serif-zen text-stone-700 text-lg">
+          "Det enda som kan störa en sann minimalist är en snurrande lyckohjulsreklam som inte går att stänga — men lyckligtvis händer aldrig sådant på Zen-Bladet."
+        </blockquote>
+
+        <h3 class="font-serif-zen text-2xl font-bold text-stone-800 pt-2">
+          Tre steg till ett fridfullt surfande
+        </h3>
+        <ul class="space-y-3 pl-1">
+          <li class="flex items-start gap-3">
+            <span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-800 font-bold text-xs flex items-center justify-center shrink-0 mt-1">1</span>
+            <span><strong>Andas in genom näsan:</strong> Tänk på hur skönt det är att ingen kundtjänst-bot frågar om du vill prenumerera på luft.</span>
+          </li>
+          <li class="flex items-start gap-3">
+            <span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-800 font-bold text-xs flex items-center justify-center shrink-0 mt-1">2</span>
+            <span><strong>Klicka långsamt:</strong> Om ett litet kryss någonsin dyker upp på din skärm, lita på att det alltid stannar kvar där du förväntar dig.</span>
+          </li>
+          <li class="flex items-start gap-3">
+            <span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-800 font-bold text-xs flex items-center justify-center shrink-0 mt-1">3</span>
+            <span><strong>Njut av tomrummet:</strong> Skulle du vilja göra sidan <em>ännu</em> renare, tryck bara på den gröna skölden högst upp till vänster. Vad är det värsta som kan hända?</span>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Lugna kommentarer längst ner -->
+      <section class="mt-14 pt-8 border-t border-stone-300/80">
+        <h4 class="font-serif-zen text-xl font-bold text-stone-800 mb-4">Läsarkommentarer (2)</h4>
+        <div class="space-y-4">
+          <div class="bg-white/80 rounded-2xl p-4 border border-stone-200">
+            <p class="text-sm font-semibold text-stone-800">Bengt-Åke, 62 — Borås</p>
+            <p class="text-sm text-stone-600 mt-1">Underbart lugn sida. Jag har precis laddat ner AdBlocker™ Pro och ska klicka på aktivera nu. Återkommer med recension!</p>
+          </div>
+          <div class="bg-white/80 rounded-2xl p-4 border border-stone-200">
+            <p class="text-sm font-semibold text-stone-800">Bengt-Åke, 62 — Borås (2 minuter senare)</p>
+            <p class="text-sm text-stone-600 mt-1">HJÄLP JAG SER INTE MIN MUSPEKARE LÄNGRE DET ÄR GRAFRÄKNARE OCH ENERGIDRYCK ÖVERALLT</p>
+          </div>
+        </div>
+      </section>
+    </article>
+  </main>
+
+  <!-- =======================================================================
+       3. ANNONSLAGER (shadow root skapas av extension/adchaos.js) & TOASTS
+       ======================================================================= -->
+  <div id="ads-layer" class="fixed inset-0 pointer-events-none" style="z-index: 1000;"></div>
+
+  <!-- Sarkastiska toast-notiser (nere till vänster, ovanför annonsbanderollen) -->
+  <div id="toast-container"
+       style="z-index: 2147483642;"
+       class="fixed bottom-16 left-4 right-4 sm:right-auto sm:w-96 flex flex-col gap-2 pointer-events-none">
+  </div>
+
+  <!-- =======================================================================
+       4. CHROME-TILLÄGG: INSTALLATIONSGUIDE
+       ======================================================================= -->
+  <div id="extension-modal"
+       style="z-index: 2147483645;"
+       class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+    <div class="bg-slate-900 text-slate-100 w-full max-w-3xl max-h-[92vh] rounded-3xl border border-slate-700 shadow-2xl flex flex-col overflow-hidden">
+
+      <div class="px-5 py-4 bg-slate-950 border-b border-slate-800 flex items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg sm:text-xl font-extrabold text-white">Kör AdBlocker™ Pro på vilken hemsida som helst</h2>
+          <p class="text-xs sm:text-sm text-slate-400">
+            Ett riktigt Manifest V3-tillägg för Chrome. Samma annonser som på den här sidan.
+          </p>
+        </div>
+        <button id="btn-close-modal"
+                type="button"
+                aria-label="Stäng"
+                class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-rose-600 text-slate-200 hover:text-white font-bold flex items-center justify-center transition cursor-pointer shrink-0">
+          ✕
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-5 flex-1">
+        <div class="bg-slate-950/70 rounded-2xl p-4 border border-slate-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="font-bold text-sm sm:text-base text-white">Ladda ner tillägget</h3>
+            <p class="text-xs sm:text-sm text-slate-400">Senaste versionen som .zip från GitHub. Packa upp den innan du läser in den.</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <a href="https://github.com/Wallab1ng0/adblocker-pro-omvand/releases/latest/download/adblocker-pro-omvand.zip"
+               class="px-3.5 py-2 rounded-xl font-extrabold text-xs sm:text-sm shadow-lg bg-emerald-600 hover:bg-emerald-500 text-white border border-emerald-400/40 cursor-pointer">
+              ⬇️ Ladda ner .zip
+            </a>
+            <a href="https://github.com/Wallab1ng0/adblocker-pro-omvand" target="_blank" rel="noopener"
+               class="px-3.5 py-2 rounded-xl font-extrabold text-xs sm:text-sm bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-600 cursor-pointer">
+              GitHub
+            </a>
+          </div>
+        </div>
+
+        <div class="bg-slate-950/70 rounded-2xl p-4 border border-slate-800">
+          <h4 class="font-bold text-sm text-amber-300 mb-3">Så installerar du på 30 sekunder:</h4>
+          <ol class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm text-slate-300">
+            <li class="bg-slate-900 rounded-xl p-3 border border-slate-800">
+              <strong class="text-white">1. Öppna tilläggssidan:</strong> Skriv <code class="text-sky-300">chrome://extensions</code> i adressfältet och tryck Enter.
+            </li>
+            <li class="bg-slate-900 rounded-xl p-3 border border-slate-800">
+              <strong class="text-white">2. Utvecklarläge:</strong> Slå på reglaget <em>"Utvecklarläge"</em> uppe till höger.
+            </li>
+            <li class="bg-slate-900 rounded-xl p-3 border border-slate-800">
+              <strong class="text-white">3. Läs in tillägget:</strong> Klicka på <em>"Läs in okomprimerat tillägg"</em> och välj den uppackade mappen (den som innehåller <code class="text-sky-300">manifest.json</code>).
+            </li>
+            <li class="bg-slate-900 rounded-xl p-3 border border-slate-800">
+              <strong class="text-white">4. Kör:</strong> Surfa till valfri sida (t.ex. svt.se), klicka på den röda skölden i verktygsfältet och slå på skyddet.
+            </li>
+          </ol>
+        </div>
+
+        <div class="bg-slate-950/70 rounded-2xl p-4 border border-slate-800 text-xs sm:text-sm text-slate-300 space-y-2">
+          <h4 class="font-bold text-sm text-amber-300">Vad finns i mappen?</h4>
+          <p><code class="text-amber-300">ads.js</code> och <code class="text-amber-300">ads.css</code> — alla annonser och deras utseende.</p>
+          <p><code class="text-amber-300">adchaos.js</code> — motorn: Hydra-X, Rymnings-X, studsande annonser, ljud.</p>
+          <p><code class="text-amber-300">content.js</code> — kör motorn i en Shadow DOM på varje sida.</p>
+          <p><code class="text-amber-300">popup.html</code> / <code class="text-amber-300">popup.js</code> — kontrollpanelen. <code class="text-amber-300">background.js</code> — räknaren och ikonens siffra.</p>
+          <p class="text-slate-400">Av/på och Panik-rensa gäller alla öppna flikar. Ljudet startar efter att du klickat någonstans på sidan (webbläsarens regler).</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       5. JAVASCRIPT
+       Annonserna och motorn delas med Chrome-tillägget (mappen extension/).
+       ======================================================================= -->
+  <script src="extension/ads.js"></script>
+  <script src="extension/adchaos.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const state = {
+        active: false,
+        intensity: 'kaos',
+        blockedCount: 0 // Räknas negativt (-1, -2, ...)
+      };
+
+      // DOM-referenser
+      const toolbarEl = document.getElementById('adblocker-toolbar');
+      const shieldIcon = document.getElementById('shield-icon');
+      const btnMainToggle = document.getElementById('btn-main-toggle');
+      const btnZenActivate = document.getElementById('btn-zen-activate');
+      const btnSpawnOne = document.getElementById('btn-spawn-one');
+      const btnPanicClear = document.getElementById('btn-panic-clear');
+      const btnOpenExt = document.getElementById('btn-open-extension');
+      const btnCloseModal = document.getElementById('btn-close-modal');
+      const toggleHydra = document.getElementById('toggle-hydra');
+      const toggleDodge = document.getElementById('toggle-dodge');
+      const toggleSound = document.getElementById('toggle-sound');
+      const statBlocked = document.getElementById('stat-blocked');
+      const statActive = document.getElementById('stat-active');
+      const statCloses = document.getElementById('stat-closes');
+      const zenWrapper = document.getElementById('zen-page-wrapper');
+      const adsLayer = document.getElementById('ads-layer');
+      const toastContainer = document.getElementById('toast-container');
+      const extModal = document.getElementById('extension-modal');
+
+      /* ---------------- Toasts ---------------- */
+      function showToast(message, variant) {
+        const toast = document.createElement('div');
+        const palette = {
+          dark: 'bg-slate-900/95 text-white border-slate-700',
+          danger: 'bg-rose-600/95 text-white border-rose-400',
+          success: 'bg-emerald-600/95 text-white border-emerald-400',
+          gold: 'bg-amber-400 text-slate-950 border-amber-600 font-bold'
+        };
+        toast.className = 'pointer-events-auto px-3.5 py-2.5 rounded-2xl border shadow-xl text-xs sm:text-sm font-semibold backdrop-blur-md transition-all duration-300 transform translate-y-2 opacity-0 ' + (palette[variant] || palette.dark);
+        toast.textContent = message;
+        toastContainer.appendChild(toast);
+        while (toastContainer.children.length > 4) toastContainer.firstElementChild.remove();
+        requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
+        setTimeout(() => {
+          toast.classList.add('opacity-0', '-translate-y-1');
+          setTimeout(() => toast.remove(), 300);
+        }, 3100);
+      }
+
+      function getToolbarHeight() {
+        return toolbarEl ? toolbarEl.getBoundingClientRect().height : 72;
+      }
+
+      /* ---------------- Annonsmotorn (delad med tillägget) ---------------- */
+      const engine = window.AdChaos.create({
+        host: adsLayer,
+        cssHref: 'extension/ads.css',
+        settings: {
+          hydra: toggleHydra.checked,
+          dodge: toggleDodge.checked,
+          sound: toggleSound.checked,
+          intensity: state.intensity
+        },
+        getTopOffset: getToolbarHeight,
+        toast: showToast,
+        onSpawn: () => { state.blockedCount -= 1; },
+        onChange: updateStatsUI
+      });
+
+      /* ---------------- Verktygsfältets UI ---------------- */
+      function updateStatsUI(stats) {
+        const s = stats || engine.stats();
+        statBlocked.textContent = String(state.blockedCount);
+        statActive.textContent = String(s.active);
+        statCloses.textContent = String(s.closes);
+      }
+
+      function updateToolbarVisuals() {
+        if (state.active) {
+          btnMainToggle.textContent = '🚨 ADBLOCKER AKTIV (MAXIMALT KAOS)';
+          btnMainToggle.className = 'px-3.5 py-2 rounded-xl font-extrabold text-xs sm:text-sm tracking-wide shadow-lg transition-all active:scale-95 bg-rose-600 hover:bg-rose-500 text-white border border-rose-300 animate-pulse cursor-pointer';
+          shieldIcon.classList.remove('text-emerald-400');
+          shieldIcon.classList.add('text-rose-500', 'shield-glitch');
+        } else {
+          btnMainToggle.textContent = '🛡️ AKTIVERA ADBLOCKER';
+          btnMainToggle.className = 'px-3.5 py-2 rounded-xl font-extrabold text-xs sm:text-sm tracking-wide shadow-lg transition-all active:scale-95 bg-emerald-600 hover:bg-emerald-500 text-white border border-emerald-400/40 cursor-pointer';
+          shieldIcon.classList.remove('text-rose-500', 'shield-glitch');
+          shieldIcon.classList.add('text-emerald-400');
+        }
+
+        zenWrapper.classList.toggle('meltdown-shake', state.active && state.intensity === 'hardsmalta');
+
+        document.querySelectorAll('.intensity-btn').forEach((btn) => {
+          btn.className = btn.dataset.intensity === state.intensity
+            ? 'intensity-btn px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-amber-400 text-slate-950 shadow cursor-pointer'
+            : 'intensity-btn px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-300 hover:text-white cursor-pointer';
+        });
+      }
+
+      function setAdBlockerActive(next) {
+        state.active = next;
+        updateToolbarVisuals();
+        engine.setRunning(next);
+        if (next) {
+          showToast('🛡️ AdBlocker™ Pro aktiverad! Skyddar dig mot ett lugnt internet …', 'danger');
+        } else {
+          showToast('⏸️ Annonsflödet pausat. (De befintliga annonserna stannar kvar för mysfaktorn.)', 'dark');
+        }
+      }
+
+      function panicClearAll() {
+        state.active = false;
+        engine.setRunning(false);
+        engine.clearAll();
+        engine.sound.whoosh();
+        updateToolbarVisuals();
+        showToast('🧹 Okej då, rensar bara för juryn …', 'success');
+      }
+
+      /* ---------------- Händelser ---------------- */
+      btnMainToggle.addEventListener('click', () => setAdBlockerActive(!state.active));
+
+      btnZenActivate.addEventListener('click', () => {
+        if (!state.active) {
+          setAdBlockerActive(true);
+        } else {
+          showToast('Den är redan igång! Här får du en extra annons ändå.', 'gold');
+          engine.spawn();
+        }
+      });
+
+      document.querySelectorAll('.intensity-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.intensity = btn.dataset.intensity;
+          engine.setSettings({ intensity: state.intensity });
+          updateToolbarVisuals();
+          const labels = {
+            lagom: '☕ Skyddsnivå: Lagom (1 annons var 2,2:e sek)',
+            kaos: '⚡ Skyddsnivå: Kaos (1 annons var 0,8:e sek)',
+            hardsmalta: '🔥 TOTAL HÄRDSMÄLTA AKTIVERAD! HÅLL I DIG!'
+          };
+          showToast(labels[state.intensity], state.intensity === 'hardsmalta' ? 'danger' : 'dark');
+        });
+      });
+
+      toggleHydra.addEventListener('change', () => {
+        engine.setSettings({ hydra: toggleHydra.checked });
+        showToast(toggleHydra.checked ? '🐍 Hydra-X PÅ: Stäng 1 → få 2 nya!' : 'Hydra-X AV (tråkigt val, men okej)', 'dark');
+      });
+
+      toggleDodge.addEventListener('change', () => {
+        engine.setSettings({ dodge: toggleDodge.checked });
+        showToast(toggleDodge.checked ? '🏃 Rymnings-X PÅ: Lycka till att fånga krysset!' : 'Rymnings-X AV: Kryssen står stilla nu.', 'dark');
+      });
+
+      toggleSound.addEventListener('change', () => {
+        engine.setSettings({ sound: toggleSound.checked });
+        if (toggleSound.checked) engine.sound.pop();
+      });
+
+      btnSpawnOne.addEventListener('click', () => engine.spawn());
+      btnPanicClear.addEventListener('click', panicClearAll);
+
+      btnOpenExt.addEventListener('click', () => extModal.classList.remove('hidden'));
+      btnCloseModal.addEventListener('click', () => extModal.classList.add('hidden'));
+      extModal.addEventListener('click', (e) => {
+        if (e.target === extModal) extModal.classList.add('hidden');
+      });
+
+      // Verktygsfältet radbryts på smala skärmar och blir högre — flytta ner artikeln så den inte döljs
+      function syncToolbarOffset() {
+        zenWrapper.style.paddingTop = Math.ceil(getToolbarHeight()) + 32 + 'px';
+      }
+      if ('ResizeObserver' in window) new ResizeObserver(syncToolbarOffset).observe(toolbarEl);
+      window.addEventListener('resize', syncToolbarOffset);
+
+      // Initiera startvy
+      syncToolbarOffset();
+      updateToolbarVisuals();
+      updateStatsUI();
+    })();
+  </script>
+</body>
+</html>

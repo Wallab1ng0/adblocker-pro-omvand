@@ -1,0 +1,402 @@
+/* =========================================================================
+   ads.css — utseendet på alla annonser (laddas in i AdChaos shadow root)
+   Mål: se ut som riktiga displayannonser, inte som en AI-genererad demo.
+   Systemtypsnitt, standardstorlekar (IAB), "Annons"-märkning, finstilt text.
+   Obs: inga inline-style-attribut i annonsernas HTML (strikt CSP på vissa sajter).
+   ========================================================================= */
+
+:host { all: initial; }
+
+.ac-stage, .ac-toasts, .ac-ticker-wrap {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 13px;
+  line-height: 1.35;
+  color: #202124;
+  -webkit-font-smoothing: antialiased;
+}
+.ac-stage *, .ac-toasts *, .ac-ticker-wrap * { box-sizing: border-box; }
+
+/* ---------- Grundkort ---------- */
+.ac-ad {
+  position: fixed;
+  pointer-events: auto;
+  background: #fff;
+  border: 1px solid #dadce0;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, .22), 0 1px 3px rgba(0, 0, 0, .12);
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  cursor: grab;
+  max-width: calc(100vw - 16px);
+  text-align: left;
+  container-type: inline-size;
+}
+.ac-ad.ac-dragging { cursor: grabbing; }
+.ac-ad h3, .ac-ad h4, .ac-ad p { margin: 0; }
+.ac-ad button { font: inherit; margin: 0; cursor: pointer; }
+.ac-ad a { cursor: pointer; }
+.ac-ad svg { display: block; }
+
+.ac-in { animation: ac-in .16s ease-out; }
+.ac-out { animation: ac-out .15s ease-in forwards; }
+.ac-wobble { animation: ac-wobble .35s ease; }
+@keyframes ac-in { from { opacity: 0; transform: translateY(6px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes ac-out { to { opacity: 0; transform: scale(.96); } }
+@keyframes ac-wobble { 25% { transform: translateX(-6px) rotate(-1deg); } 50% { transform: translateX(6px) rotate(1deg); } 75% { transform: translateX(-3px); } }
+
+/* Standardstorlekar */
+.sz-300x250 { width: 300px; height: 250px; }
+.sz-336x280 { width: 336px; height: 280px; }
+.sz-320x100 { width: 320px; height: 100px; }
+.sz-728x90  { width: 728px; height: 90px; }
+
+/* ---------- Annonsmärkning (som Google-/displayannonser) ---------- */
+.ad-label {
+  position: absolute; top: 0; left: 0; z-index: 19;
+  font-size: 9px; line-height: 13px; color: #70757a;
+  background: rgba(255, 255, 255, .92); padding: 0 4px;
+  border-bottom-right-radius: 3px;
+}
+.ad-meta { position: absolute; top: 0; right: 0; z-index: 20; display: flex; height: 15px; }
+.ad-choices {
+  display: flex; align-items: center; padding: 0 2px;
+  background: rgba(255, 255, 255, .92); color: #00aecd;
+  border-bottom-left-radius: 3px;
+}
+.ad-x {
+  width: 15px; height: 15px; padding: 0; border: 0;
+  background: rgba(255, 255, 255, .92); color: #5f6368;
+  font-size: 14px; line-height: 14px; text-align: center;
+}
+.ad-x:hover { background: #e8eaed; color: #202124; }
+.ac-dodge { position: relative; z-index: 21; transition: transform .14s cubic-bezier(.22, 1, .36, 1); }
+
+/* ---------- Gemensamma byggstenar ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 0; border-radius: 4px; padding: 8px 14px;
+  font-weight: 700; font-size: 13px; line-height: 1.1; white-space: nowrap;
+}
+.btn-full { width: 100%; }
+.price {
+  display: inline-block; background: #ffe500; color: #d6001c;
+  font-family: "Arial Black", Arial, sans-serif; font-weight: 900;
+  font-size: 38px; line-height: 1; letter-spacing: -1px;
+  padding: 6px 9px 4px; transform: rotate(-4deg);
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, .18);
+}
+.price sup { font-size: .5em; vertical-align: top; position: relative; top: .1em; }
+.was { font-size: 11px; color: #5f6368; }
+.fine { font-size: 8.5px; color: #80868b; line-height: 1.25; }
+.stars { color: #f4a100; font-size: 12px; letter-spacing: 1px; }
+.stars span { color: #5f6368; font-size: 11px; letter-spacing: 0; margin-left: 3px; }
+.muted { color: #5f6368; }
+
+/* ---------- Lidel: gratis energidryck ---------- */
+.ad-lidel { display: flex; flex-direction: column; }
+.ad-lidel .hdr { background: #ff6a00; color: #fff; display: flex; align-items: center; gap: 8px; padding: 16px 10px 6px; }
+.ad-lidel .logo { font-family: "Arial Black", Arial, sans-serif; font-weight: 900; font-size: 20px; font-style: italic; letter-spacing: -.5px; background: #fff; color: #ff6a00; padding: 1px 7px; border-radius: 3px; }
+.ad-lidel .tag { font-size: 11px; font-weight: 700; opacity: .95; }
+.ad-lidel .body { flex: 1; display: flex; gap: 8px; padding: 8px 10px 0; }
+.ad-lidel .can { width: 52px; flex: none; }
+.ad-lidel h3 { font-size: 19px; line-height: 1.05; font-weight: 900; color: #1b1b1b; }
+.ad-lidel .sub { font-size: 12px; color: #3c4043; margin-top: 3px; }
+.ad-lidel .row { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; }
+.ad-lidel .btn { background: #1b1b1b; color: #fff; }
+.ad-lidel .fine { padding: 4px 10px 6px; }
+
+/* ---------- Kontorsgiganten: grafräknare ---------- */
+.ad-calc { display: flex; flex-direction: column; }
+.kg-hdr { display: flex; align-items: center; justify-content: space-between; padding: 15px 10px 5px; border-bottom: 3px solid #c8102e; }
+.kg-logo { font-family: "Arial Black", Arial, sans-serif; font-weight: 900; font-size: 15px; color: #c8102e; letter-spacing: -.3px; }
+.kg-logo b { color: #222; }
+.kg-pill { font-size: 10px; font-weight: 700; background: #c8102e; color: #fff; padding: 2px 6px; border-radius: 2px; }
+.ad-calc .body { flex: 1; display: flex; gap: 10px; padding: 8px 10px 0; }
+.ad-calc .prod { width: 62px; flex: none; }
+.ad-calc h3 { font-size: 15px; font-weight: 700; }
+.ad-calc .kind { font-size: 11px; color: #5f6368; }
+.ad-calc .price { font-size: 32px; margin: 6px 0 2px; }
+.ad-calc .claim { font-size: 11px; color: #188038; font-weight: 700; }
+.ad-calc .foot { display: flex; align-items: center; gap: 8px; padding: 6px 10px 6px; }
+.ad-calc .btn { background: #c8102e; color: #fff; }
+.ad-calc .fine { flex: 1; }
+
+/* ---------- Studielån Express (högkostnadskredit) ---------- */
+.ad-loan { display: flex; flex-direction: column; padding: 16px 12px 0; }
+.ad-loan .brand { font-weight: 900; font-size: 14px; color: #0b8043; }
+.ad-loan .brand span { color: #202124; font-weight: 400; }
+.ad-loan h3 { font-size: 17px; line-height: 1.15; margin-top: 4px; }
+.ad-loan .amount { display: flex; align-items: baseline; justify-content: space-between; margin-top: 8px; font-size: 12px; color: #5f6368; }
+.ad-loan .amount b { font-size: 20px; color: #202124; }
+.ad-loan input[type=range] { width: 100%; accent-color: #0b8043; margin: 2px 0 6px; cursor: pointer; }
+.ad-loan .btn { background: #0b8043; color: #fff; }
+.ad-loan .fine { margin-top: 5px; }
+.ad-loan .warn { margin: 6px -12px 0; background: #ffd400; color: #111; font-size: 10px; font-weight: 700; padding: 4px 12px; display: flex; gap: 6px; align-items: center; }
+.ad-loan .warn i { font-style: normal; border: 1.5px solid #111; border-radius: 50%; width: 13px; height: 13px; display: inline-flex; align-items: center; justify-content: center; font-size: 9px; flex: none; }
+
+/* ---------- Sökannons: Uppsatsfix ---------- */
+.ad-search { width: 360px; padding: 18px 14px 12px; }
+.ad-search .s-top { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+.ad-search .s-badge { font-weight: 700; color: #202124; }
+.ad-search .s-fav { width: 26px; height: 26px; border-radius: 50%; background: #f1f3f4; border: 1px solid #dadce0; display: flex; align-items: center; justify-content: center; font-weight: 900; color: #6a1b9a; flex: none; }
+.ad-search .s-site { color: #202124; font-size: 13px; }
+.ad-search .s-url { color: #4d5156; font-size: 11px; }
+.ad-search .s-title { display: block; color: #1a0dab; font-size: 18px; line-height: 1.25; margin-top: 6px; text-decoration: none; }
+.ad-search .s-title:hover { text-decoration: underline; }
+.ad-search .s-desc { color: #4d5156; font-size: 13px; margin-top: 3px; }
+.ad-search .s-links { display: flex; gap: 14px; margin-top: 6px; flex-wrap: wrap; }
+.ad-search .s-links a { color: #1a0dab; font-size: 13px; }
+.ad-search .s-links a:hover { text-decoration: underline; }
+.ad-search .fine { margin-top: 8px; }
+
+/* ---------- Native-annonser: "Du kanske också gillar" ---------- */
+.ad-native { width: 380px; padding: 18px 12px 10px; }
+.ad-native .n-hdr { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid #e8eaed; padding-bottom: 6px; margin-bottom: 8px; }
+.ad-native .n-hdr b { font-size: 14px; }
+.ad-native .n-hdr span { font-size: 10px; color: #80868b; }
+.ad-native .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 10px; }
+.ad-native .tile { cursor: pointer; }
+.ad-native .tile svg { width: 100%; height: 78px; border-radius: 2px; }
+.ad-native .tile b { display: block; font-size: 12.5px; line-height: 1.2; margin-top: 4px; color: #202124; }
+.ad-native .tile:hover b { text-decoration: underline; }
+.ad-native .tile span { font-size: 10px; color: #80868b; }
+
+/* ---------- Videoannons (pre-roll) ---------- */
+.ad-video { width: 340px; background: #000; border-color: #000; color: #fff; }
+.ad-video .screen { position: relative; height: 191px; overflow: hidden; background: #111; }
+.ad-video .scene { position: absolute; inset: 0; background: linear-gradient(120deg, #0d1b2a, #1b263b 40%, #415a77 70%, #0d1b2a); background-size: 300% 300%; animation: ac-pan 6s ease-in-out infinite alternate; }
+@keyframes ac-pan { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
+.ad-video .cap { position: absolute; left: 0; right: 0; top: 38px; text-align: center; padding: 0 20px; }
+.ad-video .cap small { display: block; font-size: 10px; letter-spacing: .2em; color: #cbd5e1; }
+.ad-video .cap b { display: block; font-size: 21px; line-height: 1.1; margin-top: 4px; }
+.ad-video .cap span { display: inline-block; margin-top: 8px; font-size: 12px; background: #fff; color: #000; padding: 3px 8px; font-weight: 700; }
+.ad-video .hat { position: absolute; right: 18px; bottom: 26px; width: 58px; opacity: .9; }
+.ad-video .info { position: absolute; left: 8px; bottom: 8px; font-size: 11px; background: rgba(0, 0, 0, .55); padding: 2px 6px; border-radius: 2px; }
+.ad-video .info b { color: #fbbc04; }
+.ad-video .skip { position: absolute; right: 0; bottom: 12px; background: rgba(0, 0, 0, .7); border: 1px solid rgba(255, 255, 255, .3); border-right: 0; color: #fff; font-size: 12px; padding: 7px 10px; min-width: 120px; text-align: center; }
+.ad-video .skip.ready { background: rgba(0, 0, 0, .85); font-weight: 700; }
+.ad-video .bar { height: 3px; background: #444; }
+.ad-video .bar i { display: block; height: 100%; width: 22%; background: #fbbc04; }
+.ad-video .below { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; background: #0f0f0f; }
+.ad-video .below .site { font-size: 12px; }
+.ad-video .below .site span { display: block; color: #aaa; font-size: 11px; }
+.ad-video .mute { background: none; border: 0; color: #fff; font-size: 11px; padding: 4px 6px; text-decoration: underline; }
+.ad-video .btn { background: #3ea6ff; color: #0f0f0f; padding: 7px 12px; border-radius: 18px; }
+.ad-video .ad-meta, .ad-video .ad-choices, .ad-video .ad-x { background: rgba(0, 0, 0, .55); color: #fff; }
+
+/* ---------- Cookie-banner (CMP) ---------- */
+.ad-cmp { width: 380px; padding: 16px; border-radius: 8px; }
+.ad-cmp h3 { font-size: 16px; }
+.ad-cmp p { font-size: 12px; color: #3c4043; margin-top: 6px; }
+.ad-cmp .partners { color: #1a73e8; text-decoration: underline; }
+.ad-cmp .btns { display: flex; gap: 8px; margin-top: 12px; align-items: center; }
+.ad-cmp .accept { background: #1a73e8; color: #fff; flex: 1; padding: 10px; }
+.ad-cmp .deny { background: #fff; color: #3c4043; border: 1px solid #dadce0; padding: 9px 12px; }
+.ad-cmp .cont { display: block; margin: 10px 0 0 auto; background: none; border: 0; color: #80868b; font-size: 10px; text-decoration: underline; padding: 0; }
+
+/* ---------- Webbläsarens aviseringsfråga ---------- */
+.ad-push { width: 330px; border-radius: 8px; padding: 14px 14px 12px; }
+.ad-push .site { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; padding-right: 18px; }
+.ad-push .row { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 13px; color: #3c4043; }
+.ad-push .btns { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+.ad-push .btn { border: 1px solid #dadce0; background: #fff; color: #1a73e8; border-radius: 16px; padding: 7px 16px; }
+.ad-push .btn.primary { background: #1a73e8; color: #fff; border-color: #1a73e8; }
+.ad-push .x { position: absolute; top: 8px; right: 8px; width: 22px; height: 22px; border: 0; border-radius: 50%; background: none; color: #5f6368; font-size: 16px; line-height: 20px; }
+.ad-push .x:hover { background: #f1f3f4; }
+
+/* ---------- Skolplattan-notis ---------- */
+.ad-notice { width: 350px; border-radius: 12px; padding: 12px; background: #fbfbfd; }
+.ad-notice .top { display: flex; align-items: center; gap: 8px; font-size: 11px; color: #5f6368; padding-right: 20px; }
+.ad-notice .ico { width: 20px; height: 20px; border-radius: 5px; background: #5b3cc4; color: #fff; font-weight: 900; font-size: 12px; display: flex; align-items: center; justify-content: center; }
+.ad-notice h4 { font-size: 14px; margin-top: 6px; }
+.ad-notice p { font-size: 12.5px; color: #3c4043; margin-top: 2px; }
+.ad-notice .btns { display: flex; gap: 8px; margin-top: 10px; }
+.ad-notice .btn { flex: 1; background: #ece9f9; color: #3f2a99; }
+.ad-notice .x { position: absolute; top: 8px; right: 8px; border: 0; background: #e8eaed; color: #5f6368; width: 20px; height: 20px; border-radius: 50%; font-size: 13px; line-height: 19px; padding: 0; }
+
+/* ---------- Lyckohjul ---------- */
+.ad-wheel { width: 300px; padding: 18px 14px 12px; text-align: center; }
+.ad-wheel .brand { font-size: 11px; color: #5f6368; }
+.ad-wheel h3 { font-size: 18px; margin-top: 2px; }
+.ad-wheel .sub { font-size: 12px; color: #5f6368; }
+.ad-wheel .wheel-box { position: relative; width: 170px; height: 170px; margin: 10px auto 6px; }
+.ad-wheel .pointer { position: absolute; left: 50%; top: -4px; transform: translateX(-50%); width: 0; height: 0; border-left: 9px solid transparent; border-right: 9px solid transparent; border-top: 16px solid #202124; z-index: 2; }
+.ad-wheel .wheel { width: 170px; height: 170px; transition: transform 2.2s cubic-bezier(.12, .7, .15, 1); }
+.ad-wheel .result { min-height: 17px; font-size: 13px; font-weight: 700; color: #c5221f; }
+.ad-wheel .btn { background: #188038; color: #fff; margin-top: 6px; }
+.ad-wheel .fine { margin-top: 6px; }
+
+/* ---------- Studentflak (studsar) ---------- */
+.ad-flak { display: flex; align-items: center; gap: 10px; padding: 14px 12px 10px; border-width: 3px; border-color: #1a73e8; }
+.ad-flak[data-hue="1"] { border-color: #d93025; }
+.ad-flak[data-hue="2"] { border-color: #f9ab00; }
+.ad-flak[data-hue="3"] { border-color: #188038; }
+.ad-flak[data-hue="4"] { border-color: #9334e6; }
+.ad-flak .truck { width: 86px; flex: none; }
+.ad-flak b { display: block; font-size: 15px; }
+.ad-flak span { font-size: 11px; color: #5f6368; }
+.ad-flak .btn { background: #202124; color: #fff; padding: 7px 10px; margin-left: auto; }
+
+/* ---------- Fyndhörnan: nedräkning ---------- */
+.ad-flash { display: flex; flex-direction: column; }
+.ad-flash .bar { background: #202124; color: #fff; display: flex; align-items: center; justify-content: space-between; padding: 16px 10px 6px; font-size: 12px; font-weight: 700; }
+.ad-flash .clock { font-family: "Courier New", monospace; font-size: 17px; color: #fbbc04; letter-spacing: 1px; }
+.ad-flash .body { flex: 1; display: flex; gap: 10px; padding: 10px; }
+.ad-flash .bag { width: 78px; flex: none; }
+.ad-flash h3 { font-size: 15px; line-height: 1.15; }
+.ad-flash .price { font-size: 30px; margin-top: 8px; }
+.ad-flash .btn { background: #d93025; color: #fff; margin: 0 10px 6px; }
+.ad-flash .fine { padding: 0 10px 6px; }
+
+/* ---------- Högskoleprov-quiz ---------- */
+.ad-quiz { padding: 18px 12px 10px; display: flex; flex-direction: column; }
+.ad-quiz .brand { font-size: 11px; color: #5f6368; }
+.ad-quiz h3 { font-size: 16px; line-height: 1.2; margin-top: 2px; }
+.ad-quiz .meter { height: 6px; background: #e8eaed; border-radius: 3px; margin: 8px 0; overflow: hidden; }
+.ad-quiz .meter i { display: block; width: 92%; height: 100%; background: #d93025; }
+.ad-quiz .q { font-size: 14px; font-weight: 700; }
+.ad-quiz .opts { display: grid; gap: 6px; margin-top: 8px; }
+.ad-quiz .opt { text-align: left; background: #f8f9fa; border: 1px solid #dadce0; border-radius: 4px; padding: 7px 10px; font-size: 13px; }
+.ad-quiz .opt:hover { border-color: #1a73e8; background: #e8f0fe; }
+
+/* ---------- Chattwidget ---------- */
+.ad-chat { width: 310px; border-radius: 12px; }
+.ad-chat .head { background: #1a73e8; color: #fff; display: flex; align-items: center; gap: 10px; padding: 12px; }
+.ad-chat .ava { width: 34px; height: 34px; border-radius: 50%; background: #fff; flex: none; position: relative; }
+.ad-chat .ava::after { content: ""; position: absolute; right: 0; bottom: 0; width: 9px; height: 9px; border-radius: 50%; background: #34a853; border: 2px solid #1a73e8; }
+.ad-chat .who b { display: block; font-size: 14px; }
+.ad-chat .who span { font-size: 11px; opacity: .85; }
+.ad-chat .min { margin-left: auto; background: none; border: 0; color: #fff; font-size: 18px; line-height: 1; padding: 2px 6px; }
+.ad-chat .log { background: #f1f3f4; padding: 12px; min-height: 96px; }
+.ad-chat .msg { background: #fff; border-radius: 12px 12px 12px 3px; padding: 8px 10px; font-size: 13px; box-shadow: 0 1px 1px rgba(0, 0, 0, .08); }
+.ad-chat .msg + .msg { margin-top: 6px; }
+.ad-chat .typing { display: inline-flex; gap: 3px; background: #fff; border-radius: 12px; padding: 10px 12px; }
+.ad-chat .typing i { width: 6px; height: 6px; border-radius: 50%; background: #9aa0a6; animation: ac-blink 1s infinite; }
+.ad-chat .typing i:nth-child(2) { animation-delay: .15s; }
+.ad-chat .typing i:nth-child(3) { animation-delay: .3s; }
+@keyframes ac-blink { 50% { opacity: .25; } }
+.ad-chat .quick { display: flex; gap: 6px; padding: 10px 12px 12px; flex-wrap: wrap; }
+.ad-chat .quick button { border: 1px solid #1a73e8; background: #fff; color: #1a73e8; border-radius: 16px; padding: 6px 12px; font-size: 12px; }
+
+/* ---------- Hitta rätt kryss ---------- */
+.ad-xhunt { padding: 18px 12px 10px; display: flex; flex-direction: column; background: #fffdf5; }
+.ad-xhunt .xs { position: absolute; top: 0; right: 0; display: flex; z-index: 20; }
+.ad-xhunt .xs button { width: 15px; height: 15px; padding: 0; border: 0; border-left: 1px solid #eee; background: rgba(255, 255, 255, .92); color: #5f6368; font-size: 14px; line-height: 14px; }
+.ad-xhunt .brand { font-size: 11px; color: #5f6368; }
+.ad-xhunt h3 { font-size: 18px; margin-top: 4px; line-height: 1.15; }
+.ad-xhunt p { font-size: 12px; color: #3c4043; margin-top: 6px; }
+.ad-xhunt .eraser { width: 110px; margin: 10px auto 0; }
+.ad-xhunt .btn { background: #f9ab00; color: #202124; margin-top: auto; }
+
+/* ---------- Säkerhetsvarning ---------- */
+.ad-virus { width: 360px; border-color: #c5221f; }
+.ad-virus .head { background: #c5221f; color: #fff; display: flex; align-items: center; gap: 8px; padding: 9px 12px; font-weight: 700; font-size: 13px; }
+.ad-virus .head svg { width: 18px; height: 18px; }
+.ad-virus .body { padding: 12px; }
+.ad-virus h3 { font-size: 16px; color: #c5221f; }
+.ad-virus ul { margin: 8px 0 0; padding: 0; list-style: none; font-size: 12px; font-family: Consolas, "Courier New", monospace; }
+.ad-virus li { display: flex; justify-content: space-between; padding: 3px 0; border-bottom: 1px dashed #eee; }
+.ad-virus li b { color: #c5221f; font-family: Arial, sans-serif; font-size: 11px; }
+.ad-virus .prog { height: 16px; border: 1px solid #c8c8c8; margin-top: 10px; position: relative; background: #f1f1f1; }
+.ad-virus .prog i { position: absolute; left: 0; top: 0; bottom: 0; background: #34a853; animation: ac-stuck 3.2s cubic-bezier(.1, .9, .2, 1) forwards; }
+.ad-virus .prog span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 10px; color: #202124; }
+@keyframes ac-stuck { 0% { width: 6%; } 40% { width: 70%; } 70% { width: 98%; } 100% { width: 99%; } }
+.ad-virus .btns { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; }
+.ad-virus .btn.scan { background: #c5221f; color: #fff; }
+.ad-virus .btn.ign { background: #f1f3f4; color: #3c4043; }
+
+/* ---------- Leaderboard 728x90: Back to school ---------- */
+.ad-board { display: flex; align-items: stretch; background: #fff; }
+.ad-board .left { background: #c8102e; color: #fff; display: flex; flex-direction: column; justify-content: center; padding: 0 14px; flex: none; }
+.ad-board .left .kg-logo { color: #fff; font-size: 13px; }
+.ad-board .left .kg-logo b { color: #ffd5dc; }
+.ad-board .left span { font-size: 10px; opacity: .9; }
+.ad-board .mid { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 0 12px; min-width: 0; }
+.ad-board .mid b { font-family: "Arial Black", Arial, sans-serif; font-size: 22px; letter-spacing: -.5px; color: #202124; white-space: nowrap; }
+.ad-board .mid span { font-size: 12px; color: #3c4043; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ad-board .pack { width: 64px; flex: none; align-self: center; }
+.ad-board .pr { display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 0 12px; flex: none; }
+.ad-board .price { font-size: 26px; }
+.ad-board .pr .was { margin-top: 4px; }
+.ad-board .cta { display: flex; align-items: center; padding: 0 14px 0 4px; flex: none; }
+.ad-board .btn { background: #202124; color: #fff; }
+@container (max-width: 560px) {
+  .ad-board .pack, .ad-board .pr .was, .ad-board .mid span { display: none; }
+  .ad-board .mid b { font-size: 16px; }
+}
+@container (max-width: 420px) {
+  .ad-board .pr { display: none; }
+}
+
+/* ---------- Öppna i appen ---------- */
+.ad-app { width: 340px; border-radius: 14px; padding: 16px 14px 12px; }
+.ad-app .row { display: flex; gap: 12px; align-items: center; }
+.ad-app .icon { width: 56px; height: 56px; border-radius: 13px; background: #5b3cc4; color: #fff; font-weight: 900; font-size: 26px; display: flex; align-items: center; justify-content: center; flex: none; }
+.ad-app b { display: block; font-size: 15px; }
+.ad-app .dev { font-size: 11px; color: #5f6368; }
+.ad-app .btns { display: flex; gap: 8px; margin-top: 14px; }
+.ad-app .btn { flex: 1; border-radius: 18px; }
+.ad-app .stay { background: #f1f3f4; color: #3c4043; }
+.ad-app .open { background: #1a73e8; color: #fff; }
+
+/* ---------- Enkät-bluff: besökare 1 000 000 ---------- */
+.ad-survey { width: 320px; }
+.ad-survey .head { background: #1e8e3e; color: #fff; text-align: center; padding: 16px 12px 8px; }
+.ad-survey .head b { display: block; font-size: 18px; }
+.ad-survey .head span { font-size: 11px; opacity: .9; }
+.ad-survey .body { padding: 10px 12px; display: flex; gap: 10px; align-items: center; }
+.ad-survey .gift { width: 64px; flex: none; }
+.ad-survey p { font-size: 12.5px; color: #3c4043; }
+.ad-survey .left { color: #c5221f; font-weight: 700; font-size: 12px; margin-top: 4px; }
+.ad-survey .btn { background: #1e8e3e; color: #fff; margin: 0 12px; width: calc(100% - 24px); }
+.ad-survey .cmt { border-top: 1px solid #e8eaed; margin-top: 10px; padding: 8px 12px 10px; font-size: 11px; color: #3c4043; }
+.ad-survey .cmt b { color: #385898; }
+
+/* ---------- Fynd-Hallen: vatten i pulverform ---------- */
+.ad-water { display: flex; flex-direction: column; background: #fff; }
+.ad-water .hdr { display: flex; justify-content: space-between; align-items: center; padding: 15px 10px 5px; border-bottom: 1px solid #e8eaed; }
+.ad-water .fh { font-family: "Arial Black", Arial, sans-serif; font-size: 15px; color: #0b57d0; }
+.ad-water .new { font-size: 10px; font-weight: 700; color: #fff; background: #0b57d0; padding: 2px 6px; border-radius: 2px; }
+.ad-water .body { flex: 1; display: flex; gap: 10px; padding: 8px 10px 0; }
+.ad-water .sack { width: 74px; flex: none; }
+.ad-water h3 { font-size: 15px; }
+.ad-water .sub { font-size: 11.5px; color: #3c4043; margin-top: 2px; }
+.ad-water .price { font-size: 30px; margin-top: 8px; }
+.ad-water .cmp { font-size: 10px; color: #5f6368; margin-top: 4px; }
+.ad-water .btn { background: #0b57d0; color: #fff; margin: 6px 10px 4px; }
+.ad-water .fine { padding: 0 10px 6px; }
+
+/* ---------- AdBlocker™ Pro Premium (uppförsäljning) ---------- */
+.ad-premium { display: flex; flex-direction: column; padding: 18px 14px 10px; background: #fff; }
+.ad-premium .brand { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 13px; }
+.ad-premium .brand svg { width: 18px; height: 18px; }
+.ad-premium h3 { font-size: 19px; line-height: 1.15; margin-top: 6px; }
+.ad-premium ul { margin: 8px 0 0; padding: 0; list-style: none; font-size: 12px; color: #3c4043; }
+.ad-premium li { padding: 2px 0 2px 18px; position: relative; }
+.ad-premium li::before { content: "✓"; position: absolute; left: 2px; color: #188038; font-weight: 700; }
+.ad-premium .btn { background: #202124; color: #fff; margin-top: auto; }
+.ad-premium .fine { margin-top: 5px; text-align: center; }
+
+/* ---------- Nyhets-/annonsbanderoll i nederkant ---------- */
+.ac-ticker-wrap {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 2147483000;
+  pointer-events: auto; height: 42px; display: flex; align-items: stretch;
+  background: #fff; border-top: 1px solid #dadce0; box-shadow: 0 -4px 16px rgba(0, 0, 0, .12);
+}
+.ac-ticker-wrap .lbl { background: #d93025; color: #fff; font-weight: 700; font-size: 12px; display: flex; align-items: center; padding: 0 12px; flex: none; letter-spacing: .04em; }
+.ac-ticker-wrap .view { flex: 1; overflow: hidden; display: flex; align-items: center; }
+.ac-ticker-wrap .track { display: inline-flex; white-space: nowrap; animation: ac-marquee 30s linear infinite; font-size: 13px; }
+.ac-ticker-wrap .track span { padding-right: 40px; }
+.ac-ticker-wrap .track b { color: #d93025; }
+@keyframes ac-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.ac-ticker-close { flex: none; border: 0; border-left: 1px solid #dadce0; background: #f8f9fa; color: #3c4043; font: 700 12px Arial, sans-serif; padding: 0 14px; cursor: pointer; }
+.ac-ticker-close:hover { background: #e8eaed; }
+
+/* ---------- Toasts (används av tillägget) ---------- */
+.ac-toasts { position: fixed; left: 16px; bottom: 56px; z-index: 2147483600; display: flex; flex-direction: column; gap: 6px; pointer-events: none; max-width: min(360px, calc(100vw - 32px)); }
+.ac-toast { background: #202124; color: #fff; font-size: 13px; padding: 10px 14px; border-radius: 6px; box-shadow: 0 4px 14px rgba(0, 0, 0, .3); animation: ac-in .18s ease-out; transition: opacity .25s; }
+.ac-toast-danger { background: #c5221f; }
+.ac-toast-gold { background: #fbbc04; color: #202124; }
+.ac-toast-success { background: #188038; }
+.ac-toast-out { opacity: 0; }

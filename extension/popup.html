@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8" />
+  <title>AdBlocker™ Pro (Omvänd Edition)</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header class="head">
+    <img src="icons/icon48.png" width="28" height="28" alt="" />
+    <div>
+      <h1>AdBlocker™ Pro</h1>
+      <p>Omvänd Edition · v2.0</p>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div>
+      <p class="hero-title" id="statusTitle">Skyddet är av</p>
+      <p class="hero-sub" id="statusSub">Internet är tyvärr lugnt just nu.</p>
+    </div>
+    <label class="switch" title="Aktivera AdBlocker">
+      <input type="checkbox" id="enabledChk" />
+      <span></span>
+    </label>
+  </section>
+
+  <section class="card">
+    <p class="label">Skyddsnivå</p>
+    <div class="seg" role="group" aria-label="Skyddsnivå">
+      <button type="button" data-level="lagom">Lagom</button>
+      <button type="button" data-level="kaos">Kaos</button>
+      <button type="button" data-level="hardsmalta">Härdsmälta</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <label class="row">
+      <span><b>Hydra-X</b><small>Stäng 1 annons — få 2 nya</small></span>
+      <input type="checkbox" id="hydraChk" />
+    </label>
+    <label class="row">
+      <span><b>Rymnings-X</b><small>Krysset flyttar sig från muspekaren</small></span>
+      <input type="checkbox" id="dodgeChk" />
+    </label>
+    <label class="row">
+      <span><b>Ljud</b><small>Retroljud (startar efter första klicket på sidan)</small></span>
+      <input type="checkbox" id="soundChk" />
+    </label>
+  </section>
+
+  <section class="stats">
+    <div><b id="blockedCount">0</b><span>Blockerade totalt</span></div>
+    <div><b id="activeCount">–</b><span>Aktiva i fliken</span></div>
+  </section>
+
+  <div class="actions">
+    <button type="button" id="spawnBtn" class="btn primary">+1 annons</button>
+    <button type="button" id="clearBtn" class="btn">Panik-rensa</button>
+  </div>
+
+  <p id="msgBox" class="msg"></p>
+  <button type="button" id="resetBtn" class="link">Nollställ räknaren</button>
+
+  <script src="popup.js"></script>
+</body>
+</html>

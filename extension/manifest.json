@@ -1,0 +1,39 @@
+{
+  "manifest_version": 3,
+  "name": "AdBlocker™ Pro (Omvänd Edition)",
+  "short_name": "AdBlocker Omvänd",
+  "version": "2.0.0",
+  "description": "En banbrytande adblocker som gör raka motsatsen — fyller valfri hemsida med svensk parodireklam.",
+  "permissions": ["storage"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "AdBlocker™ Pro (Omvänd Edition)",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["ads.js", "adchaos.js", "content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["ads.css"],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}

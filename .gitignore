@@ -1,0 +1,5 @@
+# Lokala inställningar för Claude Code
+.claude/
+
+# Byggda zip-filer läggs upp som GitHub Releases istället
+*.zip
